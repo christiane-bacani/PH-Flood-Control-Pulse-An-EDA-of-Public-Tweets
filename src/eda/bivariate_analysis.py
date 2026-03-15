@@ -159,8 +159,9 @@ def _safe_show(fig, save_path=None):
 
 
 # ──────────────────────────────────────────────────────────────────
-# 🖊  Panel A — Lollipop chart: Verification × Views
-#     Shows mean as dot, IQR as thick line, P90 as thin whisker
+# 🖊  Panel A — Grouped stat bars: Verification × Views
+#     Each group gets its own row with mean bar + P90 annotation
+#     Avoids scale-disparity problem of shared lollipop axis
 # ──────────────────────────────────────────────────────────────────
 def _panel_A(ax, df):
     _card(ax)
@@ -169,7 +170,6 @@ def _panel_A(ax, df):
                  "Mean views per tweet — verified authors reach far wider audiences",
                  PURPLE)
 
-    # Order: Not Verified at bottom (y=0), Verified at top (y=1)
     groups  = ["Not Verified", "Verified"]
     y_pos   = [0, 1]
     colors  = [SLATE, PURPLE]
@@ -182,75 +182,70 @@ def _panel_A(ax, df):
     ]
     counts = [int((df["verify_label"] == g).sum()) for g in groups]
 
-    # Compute xlim first so value labels are positioned correctly
-    max_p90 = max(s["p90"] for s in stats_list)
-    x_max   = max_p90 * 1.60
+    max_mean = max(s["mean"] for s in stats_list)
+    max_p90  = max(s["p90"]  for s in stats_list)
+    x_max    = max_p90 * 1.65
     ax.set_xlim(0, x_max)
-    offset  = x_max * 0.015
+    offset   = x_max * 0.016
+
+    H = 0.38   # fixed bar height — identical for every group
 
     for g, st, col, lt, cnt, y in zip(
             groups, stats_list, colors, lt_cols, counts, y_pos):
 
-        # IQR band — minimum 3% of x_max so it is always clearly visible
-        iqr_left  = st["p25"]
-        iqr_width = max(st["p75"] - st["p25"], x_max * 0.03)
+        # Subtle row separator line across full width
+        ax.axhline(y - 0.50, color=RULE, linewidth=0.8, zorder=0)
 
-        # P25–P75 IQR band (tall enough to clearly see)
-        ax.barh(y, iqr_width, left=iqr_left,
-                height=0.38, color=lt, alpha=0.90, zorder=2)
+        # IQR band (P25–P75) — min 4% of x_max wide, fixed H
+        iqr_w = max(st["p75"] - st["p25"], x_max * 0.04)
+        ax.barh(y, iqr_w, left=st["p25"],
+                height=H, color=lt, alpha=0.85, zorder=2)
 
-        # P90 dashed whisker line
-        ax.plot([0, st["p90"]], [y, y],
-                color=col, linewidth=1.5, alpha=0.30, zorder=3,
-                linestyle="--", dashes=(4, 3))
+        # Mean bar (solid, from 0 to mean) — fixed H
+        ax.barh(y, st["mean"], left=0,
+                height=H, color=col, alpha=0.80, zorder=3)
 
-        # Solid stem from 0 to mean
-        ax.plot([0, st["mean"]], [y, y],
-                color=col, linewidth=3.5, alpha=0.70, zorder=4,
+        # P90 vertical tick — exactly H tall, centred on y
+        ax.plot([st["p90"], st["p90"]], [y - H/2, y + H/2],
+                color=col, linewidth=2.5, alpha=0.65, zorder=4,
                 solid_capstyle="round")
 
-        # Mean dot
-        ax.scatter(st["mean"], y, s=200, color=col,
-                   zorder=5, edgecolors="white", linewidths=2.0)
-
-        # P90 vertical tick mark
-        ax.plot([st["p90"], st["p90"]], [y - 0.20, y + 0.20],
-                color=col, linewidth=2.0, alpha=0.55, zorder=4)
-
-        # Mean value label — always above the dot
-        ax.text(st["mean"] + offset, y + 0.22,
+        # Mean value label — right of bar, vertically centred on bar
+        ax.text(st["mean"] + offset, y,
                 _fmt_stat(st["mean"]),
-                va="bottom", ha="left",
-                fontsize=11, fontweight="bold", color=col)
+                va="center", ha="left",
+                fontsize=12, fontweight="bold", color=col)
 
-        # P90 label — always below the whisker tick, right-aligned to tick
-        ax.text(st["p90"], y - 0.22,
+        # P90 label — above the P90 tick, white background so it never overlaps
+        ax.text(st["p90"], y + H/2 + 0.05,
                 f"P90: {_fmt_stat(st['p90'])}",
-                va="top", ha="center",
-                fontsize=7.5, color=col, alpha=0.80)
+                va="bottom", ha="center",
+                fontsize=7.5, color=col, alpha=0.90,
+                bbox=dict(boxstyle="round,pad=0.18",
+                          facecolor=CARD_BG, edgecolor="none", alpha=0.9))
 
-        # Tweet count — far left, below the row
-        ax.text(offset, y - 0.42,
-                f"{cnt:,} tweets  ({cnt/N*100:.1f}% of dataset)",
+        # Tweet count — below the bar bottom
+        ax.text(offset, y - H/2 - 0.05,
+                f"{cnt:,} tweets  ·  {cnt/N*100:.1f}% of dataset",
                 va="top", ha="left", fontsize=7.5, color=TXT_MED)
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(groups, fontsize=10)
-    ax.set_ylim(-0.75, 1.75)
-    ax.set_xlabel("View Count (non-zero tweets · dot = mean · band = IQR · whisker = P90)",
+    ax.set_yticklabels(groups, fontsize=10.5, fontweight="bold")
+    ax.set_ylim(-0.60, 1.72)
+    ax.set_xlabel("View Count  (bar = mean  ·  shaded band = IQR P25–P75  ·  tick = P90)",
                   fontsize=7.5, color=TXT_MED, labelpad=6)
     ax.xaxis.set_major_formatter(FuncFormatter(_fmt_k))
 
-    # Legend
-    legend_elements = [
-        Line2D([0],[0], marker='o', color='w', markerfacecolor=PURPLE,
-               markersize=8, label="Mean"),
-        mpatches.Patch(facecolor=PURPLE_LT, label="IQR (P25–P75)"),
-        Line2D([0],[0], color=PURPLE, linewidth=1.2,
-               alpha=0.5, label="P90 whisker"),
-    ]
-    ax.legend(handles=legend_elements, fontsize=7.5,
-              framealpha=0.9, edgecolor=RULE, loc="lower right")
+    # Lift callout box top-right
+    lift = stats_list[1]["mean"] / stats_list[0]["mean"] if stats_list[0]["mean"] > 0 else 0
+    lift_label = str(round(lift, 1)) + "x more views" + chr(10) + "if verified"
+    ax.text(x_max * 0.97, 1.78,
+            lift_label,
+            ha="right", va="top", fontsize=9, fontweight="bold",
+            color=PURPLE,
+            bbox=dict(boxstyle="round,pad=0.4",
+                      facecolor=PURPLE_LT, edgecolor=PURPLE, alpha=0.85))
+
     _style_ax(ax, grid_axis="x")
 
 
@@ -310,9 +305,9 @@ def _panel_B(ax, df):
 
     ax.set_yticks(y)
     ax.set_yticklabels(groups, fontsize=10)
-    ax.set_ylim(-0.9, len(groups) - 0.1)
+    ax.set_ylim(-0.7, len(groups) - 0.2)
     ax.set_xlabel("Mean View Count →", fontsize=8, color=TXT_MED, labelpad=5)
-    ax2.set_xlabel("← Mean Retweet Count", fontsize=8, color=TXT_MED, labelpad=28)
+    ax2.set_xlabel("")   # label removed — covered by legend
     ax.xaxis.set_major_formatter(FuncFormatter(_fmt_k))
     ax2.xaxis.set_major_formatter(FuncFormatter(_fmt_k))
 
@@ -388,7 +383,7 @@ def _panel_C(ax, df):
         ax.text(i, 101,
                 f"{cnt:,} tweets",
                 ha="center", va="top",
-                fontsize=7.5, color=TXT_LT)
+                fontsize=8.5, color=TXT_MED)
 
     ax.set_xticks(x)
     ax.set_xticklabels([grp_short[g] for g in groups], fontsize=10)
@@ -500,12 +495,12 @@ def _panel_D(ax, df):
         top      = max(vals)
         lift     = top / base if base > 0 else 1
         y_mid    = trait_mid[trait]
-        ax.text(max_v * 1.38, y_mid,
+        ax.text(max_v * 1.48, y_mid,
                 f"{lift:.1f}×",
                 va="center", ha="right",
                 fontsize=11, fontweight="bold",
                 color=trait_colors[trait])
-        ax.text(max_v * 1.38, y_mid - 0.38,
+        ax.text(max_v * 1.48, y_mid - 0.38,
                 "lift",
                 va="center", ha="right",
                 fontsize=7.5, color=TXT_LT)
@@ -520,14 +515,14 @@ def _panel_D(ax, df):
 
     ax.set_yticks(y_ticks)
     ax.set_yticklabels(y_lbls, fontsize=8.5)
-    ax.set_xlim(-max_v * 0.05, max_v * 1.52)
+    ax.set_xlim(-max_v * 0.05, max_v * 1.70)
     ax.set_ylim(-0.5, y - 0.1)
     ax.set_xlabel("Mean View Count (non-zero tweets only)",
                   fontsize=8.5, color=TXT_MED, labelpad=5)
     ax.xaxis.set_major_formatter(FuncFormatter(_fmt_k))
 
     # "Lift" column header
-    ax.text(max_v * 1.38, y - 0.3,
+    ax.text(max_v * 1.48, y - 0.3,
             "Lift",
             va="center", ha="right",
             fontsize=8, color=TXT_MED, style="italic")
@@ -610,7 +605,7 @@ def get_bivariate_analysis(data_source, save_path=None):
         2, 2, figure=fig,
         left=0.13, right=0.97,
         top=0.868, bottom=0.07,
-        hspace=0.30, wspace=0.38,
+        hspace=0.25, wspace=0.38,
     )
     ax_A = fig.add_subplot(gs[0, 0])
     ax_B = fig.add_subplot(gs[0, 1])
