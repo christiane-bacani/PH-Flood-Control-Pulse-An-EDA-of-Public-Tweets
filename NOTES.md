@@ -32,4 +32,4 @@ Imputation strategies:
 ---
 
 - TODO:
-    - Check the existing output from the "bivariate_analysis" by letting the Claude AI decide it is a good design and output using my personal account.
+    - Fix the description for the metadata of the tweet's dataset from viewCount etc.
