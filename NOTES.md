@@ -32,4 +32,3 @@ Imputation strategies:
 ---
 
 - TODO:
-    - Fix the description for the metadata of the tweet's dataset from viewCount etc.
