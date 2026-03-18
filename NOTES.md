@@ -32,4 +32,5 @@ Imputation strategies:
 ---
 
 - TODO:
-    Fix the comment for the data exploration for authors dataset by including the comment for the describe() method and the overall comment for the tweets dataset.
+    - Fix the comment for the data exploration for authors dataset by including the comment for the describe() method and the overall comment for the tweets dataset.
+    - Fix also the describe() method of the tweets dataset to not include the identifiers for visualizing the statistics overview.
