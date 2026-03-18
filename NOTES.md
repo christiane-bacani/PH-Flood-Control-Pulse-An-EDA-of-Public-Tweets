@@ -32,6 +32,7 @@ Imputation strategies:
 ---
 
 - TODO:
+    - Fix the readme first
     - Understand the math formula on how to get the 25%, 50%, and 75% IQR.
     - Understand the math formula on how to get the standard deviation
     - Understand on how to get the coefficient of variance of the variable
