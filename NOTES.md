@@ -32,5 +32,8 @@ Imputation strategies:
 ---
 
 - TODO:
+    - Understand the math formula on how to get the 25%, 50%, and 75% IQR.
+    - Understand the math formula on how to get the standard deviation
+    - Understand on how to get the coefficient of variance of the variable
     - Fix the comment for the data exploration for authors dataset by including the comment for the describe() method and the overall comment for the tweets dataset.
     - Fix also the describe() method of the tweets dataset to not include the identifiers for visualizing the statistics overview.
