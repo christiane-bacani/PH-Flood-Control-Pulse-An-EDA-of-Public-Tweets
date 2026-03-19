@@ -32,5 +32,6 @@ Imputation strategies:
 ---
 
 - TODO:
+    - Get the number of missing values per variable, number of unique values, and number of duplicated values
     - Use Claude to assess the Jupyter Notebook to check the current content of the EDA and give the proper output to that is the most professional output.
     - Let LLM explain why specifying more than one variable using pandas in Python needed to be enclose again with square brackets
