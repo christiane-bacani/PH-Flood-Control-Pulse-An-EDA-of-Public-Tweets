@@ -32,3 +32,4 @@ Imputation strategies:
 ---
 
 - TODO:
+    - Use Claude to assess the Jupyter Notebook to check the current content of the EDA and give the proper output to that is the most professional output.
