@@ -32,3 +32,4 @@ Imputation strategies:
 ---
 
 - TODO:
+    - Learn what is feature, feature engineering, temporal analysis and temporal feature using LLM
