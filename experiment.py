@@ -1,5 +1,5 @@
 import math
-import cmath
+import numpy as np
 
 def get_quartile(values: list[int], quartile_decimal: float) -> int | float:
     values.sort()
@@ -32,6 +32,8 @@ def get_standard_deviation(values: list[int], sample: bool = True) -> float | in
     variance = sum(squared_deviation) / n
     return math.sqrt(variance)
 
-data = [45, 52, 67, 70, 89, 120, 150, 200]
-print(get_standard_deviation(data))
-print(get_standard_deviation(data, sample=False))
+def calculate_bmi(height: np.array, weight: np.array) -> np.array:
+    bmi = height / weight ** 2
+    return bmi
+
+np_height = np.array([1.73, 1.68, 1.71, 1.89, 1.79])
