@@ -9,19 +9,23 @@ The closest approach is linking to the notebook's rendered page and, optionally,
 
 Open the notebook here (rendered on GitHub):
 
-- [exploratory_data_analysis.ipynb](notebooks/exploratory_data_analysis.ipynb)
+- [exploratory_data_analysis.ipynb](exploratory_data_analysis.ipynb)
 
 If GitHub rendering is slow, use nbviewer (replace placeholders after push):
 
-- `https://nbviewer.org/github/<your-username>/<your-repo>/blob/main/notebooks/exploratory_data_analysis.ipynb`
+- `https://nbviewer.org/github/<your-username>/<your-repo>/blob/main/exploratory_data_analysis.ipynb`
 
 Optional: add one or two exported chart images below this section so users can preview key findings without opening the notebook.
 
+## Dataset Source
+
+This project uses the following Kaggle dataset:
+
+- [Tweets on DPWH and Flood Control Projects (2025)](https://www.kaggle.com/datasets/bwandowando/tweets-on-dpwh-and-flood-control-projects-2025)
+
 ## Project Structure
 
-- `notebooks/exploratory_data_analysis.ipynb` - Main EDA notebook
-- `notebooks/example_output.ipynb` - Sample output notebook
+- `exploratory_data_analysis.ipynb` - Main EDA notebook
 - `data/for_export_dpwh_floodcontrol.csv` - Source dataset
 - `data/well_known_authors_dpwh_floodcontrol.csv` - Author metadata
-- `experiment.py` - Script experiments
-- `NOTES.md` - Working notes
+- `NOTES.md` - Working notes when learning the EDA
