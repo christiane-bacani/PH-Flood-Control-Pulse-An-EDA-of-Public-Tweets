@@ -33,7 +33,9 @@ def get_standard_deviation(values: list[int], sample: bool = True) -> float | in
     return math.sqrt(variance)
 
 def calculate_bmi(height: np.array, weight: np.array) -> np.array:
-    bmi = height / weight ** 2
+    bmi = weight / height ** 2
     return bmi
 
 np_height = np.array([1.73, 1.68, 1.71, 1.89, 1.79])
+np_weight = np.array([65.4, 59.2, 63.6, 88.4, 68.7])
+result = calculate_bmi(np_height, np_weight)
