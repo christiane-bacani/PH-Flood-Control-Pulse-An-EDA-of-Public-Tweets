@@ -32,3 +32,4 @@ Imputation strategies:
 ---
 
 - TODO:
+    - Understand how the numpy calculates math operation in batch operation instead of element wise
